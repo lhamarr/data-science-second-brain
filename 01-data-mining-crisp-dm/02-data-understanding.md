@@ -34,4 +34,22 @@ When we plot this across all our data points, a curve or distribution shape emer
 
 ![Normal distribution](images/normal-distribution.png)
 
-Chebyshev:
+Chebyshev: haciendo uso de la dessviaicon estadnar para cualquier distribucions ea normal o no podmeos usar la sigueinte formula donde k es las k desviaciones estadnar  con la sigueinte formula encontraremos que a k desviaciones estadnar estaran ALMENOS esta cantidad de datos 
+
+aqui me gustria que añadieras la formula de chechybe debe haber alguna manera de añadirla en archivos md
+
+en resumen:
+
+1 desviacion estadar: almenos el 0% de los datos 
+
+2 desviacion estadar: almenos el 75% de los datos
+
+3 desviacion estadar: almenos el 88.8% de los datos 
+
+regla empirica: si la distirbucione s normal podemos decir con certeza que los datos cumplen esto
+
+1 desviacion estadar:  tenemos esactamente el 68.3% de los datos  
+
+2 desviacion estadar: tenemos esactamente el 95.4% de los datos
+
+3 desviacion estadar: tenemos esactamente el 99.7% de los datos
