@@ -34,22 +34,37 @@ When we plot this across all our data points, a curve or distribution shape emer
 
 ![Normal distribution](images/normal-distribution.png)
 
-Chebyshev: haciendo uso de la dessviaicon estadnar para cualquier distribucions ea normal o no podmeos usar la sigueinte formula donde k es las k desviaciones estadnar  con la sigueinte formula encontraremos que a k desviaciones estadnar estaran ALMENOS esta cantidad de datos 
+### Chebyshev's Inequality vs. Empirical Rule
 
-aqui me gustria que añadieras la formula de chechybe debe haber alguna manera de añadirla en archivos md
+Using the standard deviation—for **any** distribution, whether normal or not—we can apply **Chebyshev's inequality** where $k$ is the number of standard deviations from the mean ($k > 1$ for a non-trivial lower bound). With this formula, we find that within $k$ standard deviations of the mean, there will be **at least** this proportion of data:
 
-en resumen:
+$$P(|X - \mu| < k\sigma) \ge 1 - \frac{1}{k^2}$$
 
-1 desviacion estadar: almenos el 0% de los datos 
+#### Summary: Chebyshev's Inequality (Any Distribution)
+* **$\pm 1$ standard deviation ($k = 1$):** At least $0\%$ of the data (the formula yields $1 - \frac{1}{1^2} = 0$, so it gives no lower guarantee beyond trivial bounds).
+* **$\pm 2$ standard deviations ($k = 2$):** At least $75\%$ of the data ($1 - \frac{1}{2^2} = 0.75$).
+* **$\pm 3$ standard deviations ($k = 3$):** At least $88.9\%$ of the data ($1 - \frac{1}{3^2} \approx 0.8889$).
 
-2 desviacion estadar: almenos el 75% de los datos
+#### Empirical Rule (68–95–99.7 Rule)
+If the distribution is **Normal** (bell-shaped and symmetric), we can rely on tighter approximations around the mean:
+* **$\pm 1$ standard deviation:** Approximately $68.3\%$ of the data.
+* **$\pm 2$ standard deviations:** Approximately $95.4\%$ of the data.
+* **$\pm 3$ standard deviations:** Approximately $99.7\%$ of the data.
 
-3 desviacion estadar: almenos el 88.8% de los datos 
+### Shannon Entropy
 
-regla empirica: si la distirbucione s normal podemos decir con certeza que los datos cumplen esto
+**Shannon Entropy** measures uncertainty or diversity within a categorical variable. If all passengers on the Titanic belonged to 1st class, entropy would equal $0$ (complete certainty). Conversely, if observations are distributed evenly across all categories, entropy reaches its **maximum value**.
 
-1 desviacion estadar:  tenemos esactamente el 68.3% de los datos  
+Entropy is defined as:
 
-2 desviacion estadar: tenemos esactamente el 95.4% de los datos
+$$E = -\sum_{i=1}^{M} p_i \log_2\left(p_i\right)$$
 
-3 desviacion estadar: tenemos esactamente el 99.7% de los datos
+where $M$ represents the number of categories and $p_i$ is the proportion of each category for $i = 1, \ldots, M$ (with $0 \log_2(0) = 0$ by convention).
+
+#### Maximum Entropy
+Maximum entropy occurs when all $M$ categories have the **exact same proportion** ($p_i = \frac{1}{M}$ for every category):
+
+$$E_{\max} = \log_2(M)$$
+
+* **Example:** If a variable has $M = 4$ categories with equal proportions ($p_i = 0.25$ each), the maximum entropy is $E_{\max} = \log_2(4) = 2$ bits.
+
