@@ -32,6 +32,6 @@ Before diving deeper, let's understand what the **shape of a variable's distribu
 
 When we plot this across all our data points, a curve or distribution shape emerges. What matters most is that if this shape takes a **bell curve** form—as we'll see below—it is an early indicator (though not proof on its own) that it may follow a very special distribution we call the **Normal distribution**, which will be crucial throughout this entire workflow.
 
-![Normal distribution](01-data-mining-crisp-dm/images/normal-distribution.png)
+![Normal distribution](images/normal-distribution.png)
 
 Chebyshev:
