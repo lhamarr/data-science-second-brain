@@ -68,3 +68,31 @@ $$E_{\max} = \log_2(M)$$
 
 * **Example:** If a variable has $M = 4$ categories with equal proportions ($p_i = 0.25$ each), the maximum entropy is $E_{\max} = \log_2(4) = 2$ bits.
 
+## Univariate EDA — Part 2: Histograms, Bar Charts, and Skewness
+
+Both **histograms** and **bar charts** are graphical representations of how data is distributed, but they serve different variable types:
+
+* **Histogram:** Designed for **continuous numerical variables**. It groups data into contiguous intervals called **bins** that touch one another—simply because one bin can end at a value $x$ and the next bin starts right at that same value $x$. In practice, the number of bins is typically chosen automatically by the software or Python library being used (such as `matplotlib`, `seaborn`, or `plotly`), though you can adjust it when needed.
+* **Bar Chart:** Typically used for **categorical variables** (or discrete numerical variables treated as categories). It displays **separated bars** showing the frequency or count of each category.
+
+### Comparison: Histogram vs. Bar Chart
+
+| Aspect | Histogram | Bar Chart |
+| :--- | :--- | :--- |
+| **Primary variable type** | Continuous numerical | Categorical (or discrete treated as categories) |
+| **Visual layout** | Adjacent/touching bars grouped into interval **bins** | Separated bars representing distinct categories |
+| **What we interpret** | Distribution shape, central concentration, spread, **skewness**, **kurtosis**, and potential outliers | Category **frequency** and **proportion**, **mode** (most common category), and **concentration** (which categories hold most of the data) |
+
+---
+
+### Skewness (Asymmetry)
+
+**Skewness** measures whether the "mountain" where most data is concentrated sits near the center or shifts toward the left or right. Using Pearson's second skewness coefficient:
+
+$$Sk_2 = \frac{3(\overline{x} - M_e)}{s}$$
+
+where $\overline{x}$ is the mean, $M_e$ is the median, and $s$ is the standard deviation.
+
+* **$Sk_2 \approx 0$ (Symmetric):** The distribution is balanced around the center, resembling a symmetric bell curve like the normal distribution.
+* **$Sk_2 > 0$ (Right / Positive Skew):** Most data is concentrated on the left (smaller values), with a tail stretching to the right where high-value observations or outliers pull the distribution (for example, salaries where ~80% earn modest amounts and a small group earns vastly more).
+* **$Sk_2 < 0$ (Left / Negative Skew):** The opposite of right skew—most observations cluster toward higher values, with a tail extending to the left toward lower values.
