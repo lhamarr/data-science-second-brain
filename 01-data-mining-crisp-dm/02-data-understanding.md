@@ -96,3 +96,21 @@ where $\overline{x}$ is the mean, $M_e$ is the median, and $s$ is the standard d
 * **$Sk_2 \approx 0$ (Symmetric):** The distribution is balanced around the center, resembling a symmetric bell curve like the normal distribution.
 * **$Sk_2 > 0$ (Right / Positive Skew):** Most data is concentrated on the left (smaller values), with a tail stretching to the right where high-value observations or outliers pull the distribution (for example, salaries where ~80% earn modest amounts and a small group earns vastly more).
 * **$Sk_2 < 0$ (Left / Negative Skew):** The opposite of right skew—most observations cluster toward higher values, with a tail extending to the left toward lower values.
+
+### Kurtosis (Tail Heaviness and Outlier Propensity)
+
+**Kurtosis** is often poorly explained as merely a measure of how "peaked" a distribution is. In practical data science workflows, it is much more useful to understand it through the lens of **tail heaviness** and the probability of encountering extreme values (outliers) relative to a **Normal distribution**.
+
+In a Normal distribution, observations far from the mean follow predictable probabilities:
+* **Beyond $\pm 2$ standard deviations ($\sigma$):** $\approx 4.6\%$ probability of observing an extreme value.
+* **Beyond $\pm 3$ standard deviations ($\sigma$):** $\approx 0.27\%$ probability of observing an extreme value.
+
+Using the excess kurtosis formula (Fisher's definition):
+
+$$\text{Kurtosis} \approx \frac{E[(X-\mu)^4]}{\sigma^4} - 3$$
+
+Kurtosis tells us how "heavy" the tails are—that is, how likely we are to encounter extreme values compared to a Normal distribution:
+
+* **$\text{Kurtosis} \approx 0$ (Mesokurtic):** Tail behavior and outlier probability are similar to a Normal distribution.
+* **$\text{Kurtosis} > 0$ (Leptokurtic):** Heavier tails—it is **more likely** to find extreme values or outliers than in a Normal distribution.
+* **$\text{Kurtosis} < 0$ (Platykurtic):** Lighter or more bounded tails—it is **less likely** to find extreme values or outliers than in a Normal distribution.
