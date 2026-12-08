@@ -40,4 +40,4 @@ In Python (e.g., via `scipy.stats`), the `.fit()` method estimates the parameter
 #### Step 3: Goodness-of-Fit Evaluation with QQ-Plots
 Finally, we evaluate each candidate using a **Quantile-Quantile Plot (QQ-Plot)**. In simple terms, if the plotted points follow a straight reference line—it does not need to be mathematically perfect—the distribution explains the data well. If the points curve away sharply at the ends, the distribution fails to capture the tails properly and should be discarded.
 
-![Normal distribution](images/normal-qqplots-teorical-ajustes.png)
+![Normal distribution](images/qqplots-teorical-ajustes.png)
