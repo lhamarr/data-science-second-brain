@@ -55,3 +55,49 @@ Instead of computing and inspecting variable pairs one by one manually, we can b
 
 ![Correlation heatmap](images/mapa-calor-pearson.png)
 
+### Association: Categorical vs. Categorical Variables
+
+#### Contingency Tables
+A **contingency table** (or cross-tabulation) is a tool used to examine how observations are distributed across two or more categorical variables at once, allowing us to see how categories intersect.
+
+![Contingency table](images/contingencia.png)
+
+In a hypothesis testing workflow, we work with two versions of this table:
+* **Observed table ($O$):** The actual counts from our dataset showing how the categories occur together in reality.
+* **Expected table ($E$):** The counts we would expect to see under the assumption that the variables are **independent** (meaning one variable does not affect or relate to the other).
+
+The expected count for each cell under independence is calculated as:
+
+$$E = \frac{(\text{Row Total}) \times (\text{Column Total})}{\text{Grand Total}}$$
+
+---
+
+#### Chi-Square ($\chi^2$) Test of Independence
+The core idea is to compare observed vs. expected frequencies using a hypothesis test:
+* **$H_0$ (Null hypothesis):** Independence — there is no association between the categorical variables.
+* **$H_1$ (Alternative hypothesis):** Association — there is a relationship (lack of independence) between the variables.
+
+The **Chi-square ($\chi^2$) test statistic** is:
+
+$$\chi^2 = \sum \frac{(O - E)^2}{E}$$
+
+with **degrees of freedom**:
+
+$$\text{df} = (\text{rows} - 1) \times (\text{columns} - 1)$$
+
+The $\chi^2$ statistic ranges from **$0$** to **$+\infty$**: values closer to **$0$** align with independence, while larger values indicate stronger departure from independence. However, $\chi^2$ alone does not tell us how strong the association is in practical terms—so when we reject $H_0$, we use **Cramér's V ($V$)** to measure the strength of the association.
+
+---
+
+#### Cramér's V ($V$)
+We use **Cramér's V ($V$)** because the $\chi^2$ statistic grows with sample size and table dimensions, meaning large samples can produce very large $\chi^2$ values and reject $H_0$ even for small differences, while $\chi^2$ itself is not bounded to a standard effect-size scale:
+
+$$V = \sqrt{\frac{\chi^2}{n(k - 1)}}$$
+
+where $n$ is the total sample size and $k = \min(\text{rows}, \text{columns})$ (the smaller dimension between rows and columns; note that in some conventions $k$ is defined directly as $\min(\text{rows} - 1, \text{columns} - 1)$, yielding the same denominator).
+
+Common rule-of-thumb benchmarks for interpreting $V$ (keeping context and table size in mind):
+* `0.0 - 0.1`: Negligible association
+* `0.1 - 0.3`: Weak association
+* `0.3 - 0.5`: Moderate association
+* `> 0.5`: Strong association
