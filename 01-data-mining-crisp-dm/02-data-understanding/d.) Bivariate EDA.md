@@ -60,7 +60,7 @@ Instead of computing and inspecting variable pairs one by one manually, we can b
 #### Contingency Tables
 A **contingency table** (or cross-tabulation) is a tool used to examine how observations are distributed across two or more categorical variables at once, allowing us to see how categories intersect.
 
-![Contingency table](images/contingencia.png)
+![Contingency table](images/contingencia .png)
 
 In a hypothesis testing workflow, we work with two versions of this table:
 * **Observed table ($O$):** The actual counts from our dataset showing how the categories occur together in reality.
@@ -101,3 +101,42 @@ Common rule-of-thumb benchmarks for interpreting $V$ (keeping context and table 
 * `0.1 - 0.3`: Weak association
 * `0.3 - 0.5`: Moderate association
 * `> 0.5`: Strong association
+
+#### Pearson Residuals Heatmap
+A **residuals heatmap** is a visual and numerical way to inspect a contingency table by comparing **observed ($O$)** versus **expected ($E$)** counts across category intersections:
+* **Strong, vivid colors (values far from $0$):** Indicate a notable discrepancy between what was observed and what would be expected under independence.
+* **Neutral/white tones (values close to $0$):** Indicate that the observed counts closely match the independence assumption.
+
+The standardized Pearson residual for each cell is calculated as:
+
+$$r_{ij} = \frac{O_{ij} - E_{ij}}{\sqrt{E_{ij}}}$$
+
+![Pearson Residuals Heatmap](images/residuos.png)
+
+---
+
+#### Yates' Continuity Correction
+**Yates' continuity correction** is an adjustment applied to the Chi-square ($\chi^2$) test statistic in **$2 \times 2$ contingency tables** (where both categorical variables have exactly two categories) when sample sizes or expected cell counts are small:
+
+$$\chi^2_{\text{Yates}} = \sum \frac{(|O - E| - 0.5)^2}{E}$$
+
+---
+
+### Dependence: Categorical vs. Numerical Variables
+
+To evaluate whether a relationship exists between a categorical variable and a numerical variable, we group the numerical values by each category and check whether the distributions differ meaningfully across groups. If the numerical values shift noticeably from one group to another, there is evidence of **dependence**; otherwise, group membership does not meaningfully affect the numerical outcome.
+
+To choose the appropriate hypothesis test, we follow a decision flow based on the **number of categories (groups)** and whether the **numerical variable within each group** meets **normality** and **equal variance (homoscedasticity)** assumptions:
+
+```mermaid
+flowchart TD
+    A["How many categories (groups) does the categorical variable have?"] --> B["2 groups"]
+    A --> C["More than 2 groups (> 2)"]
+
+    B --> D{"Is the numerical variable Normal in BOTH groups AND are variances equal?"}
+    D -- "Yes (Parametric)" --> E["Student's t-test"]
+    D -- "No (Non-parametric)" --> F["Mann–Whitney U test"]
+
+    C --> G{"Is the numerical variable Normal in ALL groups AND are variances equal?"}
+    G -- "Yes (Parametric)" --> H["One-Way ANOVA"]
+    G -- "No (Non-parametric)" --> I["Kruskal–Wallis test"]
