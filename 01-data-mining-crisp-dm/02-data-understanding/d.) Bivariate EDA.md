@@ -140,3 +140,27 @@ flowchart TD
     C --> G{"Is the numerical variable Normal in ALL groups AND are variances equal?"}
     G -- "Yes (Parametric)" --> H["One-Way ANOVA"]
     G -- "No (Non-parametric)" --> I["Kruskal–Wallis test"]
+
+### Pre-Test Checklist & Group Comparison Summary
+
+Before choosing which test to run for a **Categorical vs. Numerical** relationship, we check:
+
+1. **Number of categories (groups):** Whether the categorical variable has **2 groups** or **more than 2 groups**.
+2. **Within-group normality (and sampling):** Check normality of the numerical variable **within each group** (referencing our normality methods above) and verify that observations are independent/sampled appropriately (such as simple random sampling / independent groups for ANOVA).
+3. **Homoscedasticity (equal variances across groups):** Checked with **Levene's test**:
+   * **$H_0$:** All groups have equal variances.
+   * **$H_1$:** At least one group has a different variance.
+   * **Decision rule:** If $p\text{-value} < 0.05$, we reject $H_0$ (evidence of unequal variances).
+
+#### Hypotheses by Test Family
+* **2 Groups — Student's t-test & Mann–Whitney U test:**
+  * **$H_0$:** Group membership has no effect on the numerical variable (no difference between the two groups).
+  * **$H_1$:** Group membership has an effect on the numerical variable (the two groups differ).
+* **More than 2 Groups ($> 2$) — One-Way ANOVA & Kruskal–Wallis test:**
+  * **$H_0$:** All groups are equivalent (group membership does not change the numerical values across groups).
+  * **$H_1$:** At least one group differs in its numerical values compared to the others.
+
+#### Post-Hoc Tests ($> 2$ Groups)
+When comparing more than two groups and we reject $H_0$ ($p\text{-value} < 0.05$), we know **at least one group differs**, but not **which specific pairs** differ. **Post-hoc tests** compare group pairs while controlling for multiple comparisons:
+* **One-Way ANOVA:** **Tukey's HSD** is the standard go-to when assumptions hold (with **Games–Howell** as a helpful option if equal variances are violated).
+* **Kruskal–Wallis:** **Dunn's test** with **Holm** or **Bonferroni** $p$-value adjustment.
