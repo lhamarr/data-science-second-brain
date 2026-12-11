@@ -140,6 +140,18 @@ flowchart TD
     C --> G{"Is the numerical variable Normal in ALL groups AND are variances equal?"}
     G -- "Yes (Parametric)" --> H["One-Way ANOVA"]
     G -- "No (Non-parametric)" --> I["Kruskal–Wallis test"]
+```
+
+* **2 Groups:**
+  * **Normal distribution in both groups + equal variances (Parametric):** Use **Student's t-test** *(note: if variances differ while normality holds, Welch's t-test is used)*.
+  * **Non-normal in at least one group (Non-parametric):** Use the **Mann–Whitney U test**.
+* **More than 2 Groups ($> 2$):**
+  * **Normal distribution across all groups + equal variances (Parametric):** Use **One-Way ANOVA** *(note: if even one group violates normality, we do not treat the full set as normal)*.
+  * **Non-normal in at least one group (Non-parametric):** Use the **Kruskal–Wallis test**.
+
+In short, **parametric tests** (*Student's t-test*, *ANOVA*) rely on distributional assumptions like normality and equal variance, whereas **non-parametric tests** (*Mann–Whitney U*, *Kruskal–Wallis*) rely on ranks and do not require normality.
+
+---
 
 ### Pre-Test Checklist & Group Comparison Summary
 
@@ -153,6 +165,7 @@ Before choosing which test to run for a **Categorical vs. Numerical** relationsh
    * **Decision rule:** If $p\text{-value} < 0.05$, we reject $H_0$ (evidence of unequal variances).
 
 #### Hypotheses by Test Family
+
 * **2 Groups — Student's t-test & Mann–Whitney U test:**
   * **$H_0$:** Group membership has no effect on the numerical variable (no difference between the two groups).
   * **$H_1$:** Group membership has an effect on the numerical variable (the two groups differ).
@@ -160,7 +173,22 @@ Before choosing which test to run for a **Categorical vs. Numerical** relationsh
   * **$H_0$:** All groups are equivalent (group membership does not change the numerical values across groups).
   * **$H_1$:** At least one group differs in its numerical values compared to the others.
 
+#### How the Test Statistics & Formulas Fit Together
+
+In practice, libraries compute these statistics automatically, and each one compares **between-group signal** against **within-group variation/noise** (or ranks):
+
+* **Student's t-test ($2$ groups, parametric):**
+  $$t = \frac{\bar{x}_1 - \bar{x}_2}{s_p \sqrt{\frac{1}{n_1} + \frac{1}{n_2}}}$$
+* **Mann–Whitney U test ($2$ groups, non-parametric):**
+  $$U_1 = n_1 n_2 + \frac{n_1(n_1 + 1)}{2} - R_1$$
+* **One-Way ANOVA ($> 2$ groups, parametric):**
+  $$F = \frac{\text{MSB}}{\text{MSW}}$$
+* **Kruskal–Wallis test ($> 2$ groups, non-parametric):**
+  $$H = \frac{12}{N(N + 1)} \sum_{i=1}^{k} \frac{R_i^2}{n_i} - 3(N + 1)$$
+
 #### Post-Hoc Tests ($> 2$ Groups)
+
 When comparing more than two groups and we reject $H_0$ ($p\text{-value} < 0.05$), we know **at least one group differs**, but not **which specific pairs** differ. **Post-hoc tests** compare group pairs while controlling for multiple comparisons:
+
 * **One-Way ANOVA:** **Tukey's HSD** is the standard go-to when assumptions hold (with **Games–Howell** as a helpful option if equal variances are violated).
 * **Kruskal–Wallis:** **Dunn's test** with **Holm** or **Bonferroni** $p$-value adjustment.
