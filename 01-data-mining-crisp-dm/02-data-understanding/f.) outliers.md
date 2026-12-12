@@ -41,3 +41,39 @@ Observations outside $[\text{LF}, \text{UF}]$ are flagged as candidate outliers.
   * **Option B — Linear regression:** Consider $\ln(x + 1)$ (avoids $\ln(0)$ issues) to tame right-skewness and make relationships more manageable for linear models.
   * **Option C — Distinct sub-populations:** If many outliers come from a separate group (e.g., VIP customers or a distinct segment), **segment or add a category** rather than treating them as random anomalies.
   * **Option D — Winsorization (distance-based models like K-Means, neural networks):** Cap extreme tails at a percentile (such as 95th/99th) **only when outliers are few**; capping when many exist introduces bias.
+
+### Multivariate Outliers
+
+Individually, values like a height of $190\text{ cm}$ or a weight of $50\text{ kg}$ are completely plausible—a tall person or a petite woman can easily have those measurements. However, combining both in the same observation—someone who is $190\text{ cm}$ tall and weighs $50\text{ kg}$—points to a **multivariate outlier**.
+
+![mahalanobis](images/mahalanobis.png)
+
+To detect multivariate outliers, we use **Mahalanobis distance**. While standard metrics like Euclidean distance measure straight-line distance from the center, Mahalanobis accounts for variable scales and correlations through its formula:
+
+$$D_M(\vec{x}) = \sqrt{(\vec{x} - \vec{\mu})^T \Sigma^{-1} (\vec{x} - \vec{\mu})}$$
+
+Where:
+* $\vec{x}$: The observation's feature vector (each entry corresponds to a variable in that row).
+* $\vec{\mu}$: The vector of means (**centroid**), representing the average of each variable.
+* $\Sigma^{-1}$: The inverse of the covariance matrix.
+
+#### Covariance Matrix ($\Sigma$)
+
+![diagonal](images/diagonal.png)
+
+The covariance matrix is a $p \times p$ symmetric matrix (mirrored across its main diagonal, where $p$ is the number of variables):
+* The **main diagonal** holds the **variance** of each individual variable.
+* The **upper and lower triangles** hold the **covariances** between pairs of variables.
+
+This matrix summarizes how spread out the data is and how variables interact with one another. Multiplying by $\Sigma^{-1}$ inside the formula acts as a linear transformation that shifts, rotates, and rescales the data cloud so distances reflect true multivariate structure.
+
+Whereas plain **Euclidean distance** simply flags observations with large values—even when they follow the normal trend—**Mahalanobis distance** catches **multivariate inconsistency** (points that break the joint relationship between variables).
+
+![m1](images/m1.png)
+![m2](images/m2.png)
+
+#### Threshold Selection via Chi-Square ($\chi^2$)
+Before setting a parametric threshold, we check for **multivariate normality** by inspecting the normality of each individual variable (e.g., via Q-Q plots—if even one variable fails normality, multivariate normality does not hold).
+
+* **When multivariate normality holds:** The squared Mahalanobis distances ($D_M^2$) of the observations follow a **chi-square distribution** with $k$ degrees of freedom ($\chi^2_k$, where $k$ is the number of variables). This lets us compute a critical cutoff at a chosen percentile (e.g., 95th, 96th, or 99th) using tools like R (`qchisq`) or Python (`scipy.stats.chi2.ppf`) to separate normal observations from candidate outliers.
+* **When multivariate normality does not hold:** We cannot rely on the theoretical $\chi^2_k$ cutoff. *(Open placeholder: explore empirical thresholds/domain rules or more advanced ML anomaly detection methods in upcoming coursework).*

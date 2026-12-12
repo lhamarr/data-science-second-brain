@@ -34,7 +34,7 @@ These two concepts are closely related: redundant features often lead to multico
 #### Detecting Multicollinearity
 We typically start with a visual overview of pairwise relationships across predictors using a **correlation heatmap** to spot suspicious pairs—ignoring the main diagonal, since each variable correlates with itself ($1.0$).
 
-![Correlation Heatmap](sospechosas/residuos.png)
+![Correlation Heatmap](images/residuos.png)
 
 In practice, we distinguish two angles:
 * **Baseline / Essential Multicollinearity:** Comes from collinearity already present among the original predictors (handled with VIF, dropping/combining variables, or feature engineering).
