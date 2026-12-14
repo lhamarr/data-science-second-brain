@@ -82,4 +82,4 @@ As the output of Step 0, we build a comprehensive triage overview that crosses *
 * **Diagnose and impute:** When the variable is a useful predictor ($X$), has a moderate missing rate ($2\text{--}30\%$), and its mechanism (MCAR/MAR) is understood.
 * **Retain / assume missingness:** Leave nulls untouched for tree-based algorithms that handle them natively (e.g., XGBoost, LightGBM) or create an explicit missingness indicator (`missing_flag`).
 
-![Table: Variable Roles and Missingness Diagnostic Sheet](images/table.png)
+![Table: Variable Roles and Missingness Diagnostic Sheet](images/table.webp)
