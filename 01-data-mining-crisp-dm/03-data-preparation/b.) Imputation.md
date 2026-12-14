@@ -1,23 +1,21 @@
-IDENTIFICVACION DE FALTANTES:
+## Missing Data Identification
 
-antes de mepezar a miputar los campos dodne vimos datos nulos debemos intentar identificar porque hay nulos hay que puede explciar que existan nulos ahi y cuanton nulos hay dado que es muy importante elegir un criterio correcto para elegir con que vamos a impitar dado que queremos generar datos lo mas parecidos a si estuvieran de verdad dado que queremos evitar generar sesgos que afecten a la prediccion o diferente fin que busque nuestro modelo
+Before imputing fields with missing values, we must identify **why** these nulls exist, what might explain their presence, and how many missing values there are. Establishing the right criteria to select an imputation method is essential because we aim to generate values as faithful to the true underlying data as possible, avoiding bias that could distort model predictions or analytical goals.
 
-dividimos el tipo d edato nulo en 3 cataegorias 
+We classify missing data into three mechanisms:
 
-MCAR - Missing Completely At Random
+### 1. MCAR — Missing Completely at Random
+Data is missing entirely at random—for example, due to accidental human entry errors or isolated system/connection glitches unrelated to any variable. The probability of a value being missing does not depend on either the observed variables or the missing value itself.
 
-datos que son completamente random osea faltareon por errores humanos o d einternet tal vez simplemnte faltaron or pereza o canancio y s eoviaron los datos o se fue el internet cualoquier error random 
+### 2. MAR — Missing at Random
+The probability of a value being missing depends on **other observed variables** within the dataset. For instance, individuals in socioeconomic strata 1 to 3 (`stratum` variable) may frequently leave the `income` variable blank.
 
-MAR - Missing At Random
+### 3. MNAR — Missing Not at Random
+The missing values are explained by **the unobserved value of the variable itself**. For example, individuals with higher body weight often omit their `body_weight` measurements.
 
-la probabilidad de que un dato falte depende de otras varaibles dentro del data set osea encontramos que por ejemplo en x variable cierto grupo d epersonas no nsolian poner informacion en la variable y digamos personas de estratos 1 a 3 en la variable estrato  suelen tener nulo la variable digamos  ingresos 
+---
 
-MNAR - Missing Not At Random
-
-lso datos faltantes  estan explciados por la misma variable osea los datos nulos de x se explicna con la misma variable por ejem,plo personas  muy pesadas suelen no poner sus datos de masa corporal .
-
-
-flujo d etrabajo
+## Workflow
 
 ## Missing Values: Step 0 — Dataset Scale and Missingness Audit
 
@@ -41,35 +39,47 @@ For every variable, I document the count and percentage of missing values and ap
 * **5–30% missing:** Requires thorough mechanism diagnostics. Here, bias risk becomes much more serious, so dropping rows often stops being an attractive option due to excessive data loss. Depending on context and model architecture, options include column removal, targeted imputation, or keeping missing values for models that handle them natively.
 * **> 30% missing:** High-alert zone. First evaluate the variable's analytical importance and contribution to the problem. If it adds little or no value, it becomes a strong candidate to drop after documenting it; if it is important, follow a diagnostic and treatment workflow similar to the 5–30% range with extra caution around bias and computational cost.
 
-0.1  analzar la importancia de cada variable
+## 0.1 Analyze Variable Importance and Roles
 
-documentaremosel rol de cada variable que hace que improtancia tiene en nuerstro modelo si aprota o no aporta 
+Before touching any missing values, it is essential to understand the operational "job" and analytical importance of each column in the dataset. Not all variables are handled the same way because they serve different analytical purposes.
 
-haz un cuadro haciendo la divicion
+We document each variable's role, analytical value, and baseline missing-data rule according to the following taxonomy:
 
-dependeinte (y)-->si tenemos un moelo supervisado abra una variable la cual queremos predecir---> nunca se imputa esta variablaqui podemos tomar varios caminos/si las filas son pocas y no representan una poblacion diferente eliminarlas/ en casos contrarios intnetar bsucar los datos reales o usar tecnas mas avanzadas como arpendizaje semi supervisado o usar mdoelos que trabajen con datos nulos
+| Variable Role | What It Represents | Missing Data Handling / Business Rule |
+| :--- | :--- | :--- |
+| **Dependent / Target ($y$)** | The outcome variable we aim to predict, classify, or explain in supervised learning. | **NEVER IMPUTE!**<br>• If missing rows are few and show no selection bias, drop them from the training/evaluation sets.<br>• If they represent a critical subpopulation (selection bias): **do not fabricate the target**. Search for ground-truth values in external/alternative sources, evaluate whether it is a time-window/censoring issue, or consider specialized methods (e.g., modeling missingness separately or semi-supervised learning with strict validation). |
+| **Independent / Predictors ($X$)** | Input features selected to explain variance or predict the target. | **Primary focus of diagnostics and imputation:**<br>• Diagnose the missingness mechanism (MCAR, MAR, MNAR).<br>• Choose treatment based on dataset scale and missing rate: simple/multivariate imputation or controlled row deletion. |
+| **Time / Sequence** | Dates, timestamps, ordering indices, or time periods. | **Respect temporal ordering:**<br>• If imputed, use sequence-aware techniques (e.g., forward fill, time-based interpolation). Never leak future information into the past.<br>• Crucial for auditing whether missingness rates drift or spike over time. |
+| **Metadata / Provenance** | Operational collection details: branch, surveyor, form version, device, or acquisition channel. | **Key for MAR diagnostics:**<br>• Usually excluded from the final predictive model to prevent overfitting or operational dependency.<br>• Goldmine for auditing why nulls occur in other columns (e.g., *"form v1 lacked this field"*). |
+| **Control / Stratification** | Variables dividing the population into natural subgroups: socioeconomic stratum, region, gender, cohort, or age bracket. | **Key for bias auditing:**<br>• Used to check whether missing values disproportionately affect specific subgroups.<br>• Used to stratify train/test splits and compare subpopulations.<br>• If included in the model, they act as predictors; if they contain nulls, prioritize diagnosing their pattern. |
 
-indeoendientes(x)--> las variabels elegidas como predictoras---> hacer diagnostico para emtodo de imputacion o elimacion de filas 
+---
 
-tiempo/secuencia--> suelen ser fechas , tiempo, segundos...---> imputar respetando las secuencias de tiempo y hacer diagnostico en casos necesarios
+## 0.2 Assess Potential Utility (Signal vs. Noise)
 
-metadatos/procecedencia--> nos dicen como se registro esa fila, tipo de fomrulario, enmpresa ,sede...--> suelen ser utiles para descbrir los nulos de las otras columnas si ademas estas tienen nulos hacer diagnostico o eliminar filas todo depnede del criteiro
+For every variable with missing values, ask four critical questions before investing computational effort or taking on imputation bias risk:
 
-control/estratificacion--> dividen lso datos en grupos naturales genero, etrato, ciudad--->  suelen ser utiles para descbrir los nulos de las otras columnas si ademas estas tienen nulos hacer diagnostico o eliminar filas todo depnede del criteiro
+1. **Will this variable actually be used to train the model?**  
+   Does it have a solid domain or logical rationale for explaining the phenomenon, or is it merely accessory? If it offers no predictive/explanatory value and suffers from heavy missingness, it is not worth rescuing.
 
+2. **Is it noise, duplicated information, or redundant? (#Multicollinearity)**  
+   Is its signal already captured by another cleaner variable (e.g., monthly vs. annual income, or highly correlated test scores)? Can we consolidate or drop one instead of imputing both separately?
 
-0.2 analisar si es potencialmente util
+3. **Does it help explain missingness in other variables?**  
+   Even if it does not directly predict the target, does it help uncover *why* values are missing in another important column (diagnosing a MAR mechanism)?
 
-¿la variable se usara para entrenar al modelo?
-¿es rudio la variable su informacion ya esta contenida en otras o podriamos juntar esta variable con otra? #Multicolianidad
-¿sirve apra encotrar los nulos de otras variables?
-¿es nuestra variable objetivo?
+4. **Is it our target variable ($y$)?**  
+   Strict guardrail: never treat the target as just another feature. If it is missing, do not casually impute it.
 
-documentaresmoslos apsos anteriores categorisando las columnas del data set teniendo un opanorama amplio de la improtancia, procentaje de nulos y el rol de cada variable a modod de que tengamso un esquema visual para decidir teniendo encuenta estas categorias podriamos destinar una decicion por variable
+---
 
---> eliminar filas
---> eliminar esa columna
---> hacer diagnostico e imnputar
---> asumir los datos nulos
+## 0.3 Visual Diagnostic and Decision Schema
 
-![table](images/table.png)
+As the output of Step 0, we build a comprehensive triage overview that crosses **missingness percentage**, **variable role**, and **analytical importance** to assign a clear action per column:
+
+* **Drop rows:** For very low missing rates ($<2\text{--}5\%$) in large datasets, or rows missing the target when no selection bias exists.
+* **Drop column:** When missingness exceeds the critical threshold ($>30\%$) and domain/empirical checks show low value or high redundancy.
+* **Diagnose and impute:** When the variable is a useful predictor ($X$), has a moderate missing rate ($2\text{--}30\%$), and its mechanism (MCAR/MAR) is understood.
+* **Retain / assume missingness:** Leave nulls untouched for tree-based algorithms that handle them natively (e.g., XGBoost, LightGBM) or create an explicit missingness indicator (`missing_flag`).
+
+![Table: Variable Roles and Missingness Diagnostic Sheet](images/table.png)
