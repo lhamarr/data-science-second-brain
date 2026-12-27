@@ -104,3 +104,50 @@ This formula tells us that the vectors we found are special vectors—why? Norma
 - **Eigenvalue ($\lambda$):** Indicates how much the eigenvector was stretched when multiplied by the covariance matrix; in this case, it is interpreted as the **variance**.
 
 The idea is to sort all the pairs found by Lagrange from highest to lowest based on their eigenvalues. We call them **Principal Components** ($PC_1, PC_2, \dots, PC_i$), and those are the best $w$ vectors for PCA (dimensionality reduction).
+## PCA (Principal Component Analysis)
+
+> **Note:** All principal components are mutually orthogonal (perpendicular to each other).
+
+### Visual Intuition
+
+![PCA centered data and components](images/pca1.png)
+
+This plot shows centered data (simulating a 2D dataset, since we cannot directly visualize more than 3 columns) along with the principal components, indicating their directions and how much variance they explain.
+
+![PCA 2D projection](images/pca2.png)
+
+In most real-world cases, data starts in more than 3 dimensions. After running PCA and keeping only two principal components, we can project and visualize the observations in 2D—one of the main practical uses of the technique.
+
+We can also overlay the original variables onto this projection (a **biplot**). Principal components are new axes built as linear combinations of the original features (not raw features themselves), and the arrows show where each original variable points in that space.
+
+![PCA biplot](images/pca3.png)
+
+#### Reading Arrows (*Loadings*) and Points
+* **Long arrows:** Variables with higher contribution to those PCs.
+* **Arrows pointing in the same direction:** Positively correlated variables.
+* **Opposite arrows:** Negatively (inversely) correlated variables.
+* **Point–arrow relationship:**
+  * An observation aligned with an arrow tends to have a **high value** in that original variable.
+  * An observation opposite to an arrow tends to have a **low value**.
+
+---
+
+### How Many Principal Components Should I Keep?
+
+#### 1. Kaiser Criterion ($\lambda > 1$)
+Every principal component has a corresponding eigenvalue ($\lambda$), which represents the variance of the data projected onto that component—not directly the percentage of variance explained, though both move positively together (higher $\lambda$ means more variance captured toward 100%).
+
+![Kaiser criterion](images/kaiser.png)
+
+Under Kaiser's rule, you keep components with $\lambda > 1$ (valid on standardized/correlation-based PCA). Avoid relying on it rigidly when:
+* Data is **not standardized**.
+* There are **many variables**.
+* There are **very few variables**.
+* Many eigenvalues sit **just below 1** (borderline cases).
+
+#### 2. Scree Plot (Elbow Criterion) & Cumulative Variance Threshold (80%–90%)
+In a scree plot, principal components go on the x-axis and their eigenvalues ($\lambda$)—or variance explained—go on the y-axis. The **elbow** is the point where the drop stops being steep and flattens out; keeping components beyond it mostly adds noise.
+
+![Elbow / scree plot](images/codo.png)
+
+Because real-world elbow plots are often ambiguous, pair them with a **cumulative explained variance threshold** (commonly **80%–90%**): keep the minimum number of components needed to reach your chosen cutoff.
