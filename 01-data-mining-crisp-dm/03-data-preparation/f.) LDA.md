@@ -103,7 +103,7 @@ Using linear algebra, maximizing Fisher's criterion reduces to solving the eigen
 
 ![LDA projection](images/lda2.png)
 
-![LDA decision boundaries](images/lda3.png)
+-
 
 ## Assumptions for Applying LDA
 
