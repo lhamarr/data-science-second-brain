@@ -61,6 +61,23 @@ $$\text{Encoded}(c) = \frac{n_c \cdot \bar{y}_c + m \cdot \bar{y}_{\text{global}
 - **$\bar{y}_{\text{global}}$**: Overall mean of the target variable ($y$) across the entire training set.
 - **$m$**: Smoothing hyperparameter; controls how much weight is given to the global mean versus the category mean (larger $m$ pulls the result closer to $\bar{y}_{\text{global}}$ when $n_c$ is small).
 
+
+
+### Smoothing in Target Encoding
+
+$$\text{Encoded}(c) = \frac{n_c \cdot \bar{y}_c + m \cdot \bar{y}_{\text{global}}}{n_c + m}$$
+
+#### Symbol Legend
+- **$\text{Encoded}(c)$**: Final numeric value assigned to category $c$.
+- **$c$**: A specific category of the categorical variable (for example: *Bogotá*, *Cali*).
+- **$n_c$**: Number of rows belonging to category $c$ in the fold or set used to compute the average.
+- **$\bar{y}_c$**: Mean of the target variable ($y$) for category $c$.
+- **$\bar{y}_{\text{global}}$**: Overall mean of $y$ across the entire training set (or the source folds).
+- **$m$**: Smoothing hyperparameter; controls how much weight is given to $\bar{y}_{\text{global}}$ versus $\bar{y}_c$.
+
+#### What to use when there are very few rows/categories in a fold?
+- **The global mean ($\bar{y}_{\text{global}}$) as a fallback or anchor:** when $n_c$ is very small (for example, 1 row) or the category does not appear in the fold at all, the formula pulls the value toward $\bar{y}_{\text{global}}$ to avoid extreme outputs (`0.0` or `1.0`) or missing values.
+- **Practical preprocessing alternatives:** increase $m$ (stronger smoothing), group rare categories into `"Other"` before encoding, or use a native encoder with automatic fallback (such as `TargetEncoder` in `scikit-learn`).
 ### Workflow to Mitigate Data Leakage (Timeline)
 
 ```mermaid
