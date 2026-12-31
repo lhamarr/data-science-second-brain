@@ -1,46 +1,67 @@
-feature selection: filter methods
+## Feature Selection: Filter Methods
 
-¿como seleccionamos que variables usar para un modelo de prediccion?
+When choosing which predictors ($X$) to keep for a predictive model, **filter methods** evaluate each feature against the target ($y$) independently of the final estimator.
 
-en esta parte miraremos 3 metodos que carecen una cosa y esque solo analizan la iprotanica directa individual de la variable x con la variable y (interes)
-entonces tener encuenta que si una variable no muestra ser improtante para la dependiente puede llegar a cobrar improtancia is la relacionamos con otras variables
+> **Core limitation:** Filter methods typically measure **marginal (individual) relevance** between $X$ and $y$. A feature with weak individual signal can still become informative in combination with other predictors (interaction/synergy effects) or when suppressing multicollinearity.
 
+---
 
-CORRELACION ABSOLUTA:
+### 1. Absolute Correlation ($|r|$)
 
-usarse cuando
+* **When to use:** Numeric predictor (continuous) with a numeric target (continuous or binary).
+* **Limitations:** Captures only **linear** relationships; misses strong non-linear patterns.
 
-* variable predictora numerica (continua) y variable targe numerica (continua o binaria )
+$$r_{xy} = \frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}{\sqrt{\sum_{i=1}^{n}(x_i-\bar{x})^2 \cdot \sum_{i=1}^{n}(y_i-\bar{y})^2}}$$
 
-limitacion
+Use the absolute value because both positive and negative linear associations matter:
 
-* no caputra relaciones diferente a una relaicon lineal entra variables numericas
+* $|r| > 0.3$ → Moderate-to-strong linear association (candidate to keep).
+* $|r| < 0.1$ → Weak linear association (candidate to drop *only* if it adds no value in combination with other features).
 
-$$
-r_{xy} = \frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}{\sqrt{\sum_{i=1}^{n}(x_i-\bar{x})^2 \cdot \sum_{i=1}^{n}(y_i-\bar{y})^2}}
-$$
+![Pearson correlation example](images/r.png)
 
-usaremos valor apsoluto para interpretar el resultado dado que tanto la relacion negativa como positiva son importantes 
+---
 
-|r|>0.3  → correlación moderada-alta: variable relevante
-|r|<0.1  → correlación baja: posible candidata a eliminar (ojo eliminar si estamos seguros que si quiera combinadnola ocn otras agrega ionformacion importante )
+### 2. Chi-Square Statistic ($\chi^2$)
 
-ejemplo de visualisacion 
+* **When to use:** Categorical or discrete numeric predictor with a categorical target; requires **non-negative** values and sufficiently populated contingency cells.
+* **Limitations:** Not directly suited to continuous numeric features without discretization.
 
-![pearson](images/r.png)
+Connects back to observed vs. expected contingency tables ([Ver Bivariate EDA](<../02-data-understanding/d.) Bivariate EDA.md>)), testing departure from independence:
 
+* High $\chi^2$ with $p < 0.05$ → Statistically significant association.
+* Low $\chi^2$ with $p > 0.05$ → Insufficient evidence of dependence.
 
-ESTADISTICO CHI CUADRADO:
+---
 
-cuando usarlo:
+### 3. Mutual Information ($I(X; Y)$)
 
-* variable predictora (categorica o numerica discreta ) y  target (categorica)
+* **When to use:** Fallback or general-purpose screen when linearity (Pearson) or contingency assumptions ($\chi^2$) do not fit, including non-linear relationships.
 
-* no admite valroes negativos entre las variables 
+$$I(X;Y) = \sum_{x,y} p(x,y)\log\left(\frac{p(x,y)}{p(x)p(y)}\right)$$
 
+* $p(x,y)$: Joint probability estimated from empirical counts/proportions.
+* $p(x)p(y)$: Product of marginal probabilities under independence.
+* $I(X;Y) = 0$ → Independence (knowing $X$ reduces no uncertainty about $Y$); higher values indicate stronger shared information.
 
-limitaciones:
+Because its scale depends on the logarithm base and estimation setup, treat it primarily as a **relative ranking** (minimum is $0$).
 
-* no es util con valores numericos
+![Mutual information ranking](images/rank.png)
 
-aqui vovlemois a la teoria de tablas de valores esperados y valores que esta aqui [Ver Bivariate EDA](<../02-data-understanding/d.) Bivariate EDA.md>)
+---
+
+### Combining Filter Criteria into a Summary Score
+
+To compare heterogeneous statistics side by side:
+
+1. Rescale each applicable test's score to $[0, 1]$ so unbounded statistics (like $\chi^2$) do not drown out bounded ones (like $|r|$).
+2. Average the normalized scores **only across the tests that validly apply** to that feature (skipping missing/inapplicable metrics rather than imputing zeros).
+
+![Combined filter table](images/table01.png)
+
+---
+
+### Dropping Features: Trade-Offs
+
+* **Pros:** Lower dimensionality (faster, simpler models), less noise (potential generalization gain), better interpretability.
+* **Cons:** Jointly useful features can be missed; univariate filters do **not** guarantee the optimal subset for a given model.
